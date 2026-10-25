@@ -1,0 +1,741 @@
+{
+  "request": {
+    "properties": {
+      "brand_name": {
+        "type": "string",
+        "maxLength": 80,
+        "minLength": 2,
+        "title": "Brand Name",
+        "examples": [
+          "FinEdge Mumbai"
+        ]
+      },
+      "industry": {
+        "type": "string",
+        "maxLength": 80,
+        "minLength": 2,
+        "title": "Industry",
+        "examples": [
+          "Fintech"
+        ]
+      },
+      "brand_voice": {
+        "type": "string",
+        "maxLength": 300,
+        "minLength": 3,
+        "title": "Brand Voice",
+        "examples": [
+          "Professional, clear, optimistic and jargon-light"
+        ]
+      },
+      "target_audience": {
+        "type": "string",
+        "maxLength": 200,
+        "minLength": 3,
+        "title": "Target Audience",
+        "examples": [
+          "CFOs and finance leaders at Indian SMEs"
+        ]
+      },
+      "topic": {
+        "type": "string",
+        "maxLength": 200,
+        "minLength": 3,
+        "title": "Topic",
+        "examples": [
+          "Secure digital payments for SMEs"
+        ]
+      },
+      "context": {
+        "type": "string",
+        "maxLength": 2000,
+        "title": "Context",
+        "description": "Source material the draft may rely on. Facts not present here are treated as unsupported.",
+        "default": ""
+      },
+      "objective": {
+        "type": "string",
+        "maxLength": 300,
+        "minLength": 3,
+        "title": "Objective",
+        "examples": [
+          "Educate the audience and start a discussion"
+        ]
+      },
+      "content_constraints": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array",
+        "maxItems": 20,
+        "title": "Content Constraints",
+        "description": "Free-text rules. Entries starting with \"avoid:\" are enforced as prohibited phrases."
+      },
+      "dry_run": {
+        "type": "boolean",
+        "title": "Dry Run",
+        "default": true
+      }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+      "brand_name",
+      "industry",
+      "brand_voice",
+      "target_audience",
+      "topic",
+      "objective"
+    ],
+    "title": "LinkedInRequest",
+    "description": "Brand configuration + topic context sent by the n8n HTTP Request node."
+  },
+  "response": {
+    "properties": {
+      "request_id": {
+        "type": "string",
+        "title": "Request Id"
+      },
+      "status": {
+        "type": "string",
+        "title": "Status",
+        "description": "\"success\" or \"validation_failed\""
+      },
+      "mode": {
+        "type": "string",
+        "title": "Mode",
+        "description": "\"deterministic\" or \"llm\""
+      },
+      "generated_at": {
+        "type": "string",
+        "title": "Generated At"
+      },
+      "ideas": {
+        "items": {
+          "$ref": "#/components/schemas/Idea"
+        },
+        "type": "array",
+        "title": "Ideas"
+      },
+      "selected_idea": {
+        "$ref": "#/components/schemas/Idea"
+      },
+      "draft": {
+        "type": "string",
+        "title": "Draft"
+      },
+      "confidence_score": {
+        "type": "number",
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "title": "Confidence Score"
+      },
+      "confidence_explanation": {
+        "type": "string",
+        "title": "Confidence Explanation"
+      },
+      "hashtags": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array",
+        "title": "Hashtags"
+      },
+      "validation_results": {
+        "$ref": "#/components/schemas/ValidationResults"
+      },
+      "warnings": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array",
+        "title": "Warnings"
+      },
+      "agent_trace": {
+        "items": {
+          "$ref": "#/components/schemas/AgentMessage"
+        },
+        "type": "array",
+        "title": "Agent Trace"
+      }
+    },
+    "type": "object",
+    "required": [
+      "request_id",
+      "status",
+      "mode",
+      "generated_at",
+      "ideas",
+      "selected_idea",
+      "draft",
+      "confidence_score",
+      "confidence_explanation",
+      "hashtags",
+      "validation_results"
+    ],
+    "title": "LinkedInResponse"
+  },
+  "components": {
+    "AgentMessage": {
+      "properties": {
+        "step": {
+          "type": "integer",
+          "title": "Step"
+        },
+        "sender": {
+          "type": "string",
+          "title": "Sender"
+        },
+        "recipient": {
+          "type": "string",
+          "title": "Recipient"
+        },
+        "summary": {
+          "type": "string",
+          "title": "Summary"
+        }
+      },
+      "type": "object",
+      "required": [
+        "step",
+        "sender",
+        "recipient",
+        "summary"
+      ],
+      "title": "AgentMessage",
+      "description": "One hand-off between agents; shows how outputs flow downstream."
+    },
+    "HTTPValidationError": {
+      "properties": {
+        "detail": {
+          "items": {
+            "$ref": "#/components/schemas/ValidationError"
+          },
+          "type": "array",
+          "title": "Detail"
+        }
+      },
+      "type": "object",
+      "title": "HTTPValidationError"
+    },
+    "Idea": {
+      "properties": {
+        "id": {
+          "type": "integer",
+          "title": "Id"
+        },
+        "title": {
+          "type": "string",
+          "title": "Title"
+        },
+        "angle": {
+          "type": "string",
+          "title": "Angle"
+        },
+        "rationale": {
+          "type": "string",
+          "title": "Rationale"
+        }
+      },
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "angle",
+        "rationale"
+      ],
+      "title": "Idea"
+    },
+    "LinkedInRequest": {
+      "properties": {
+        "brand_name": {
+          "type": "string",
+          "maxLength": 80,
+          "minLength": 2,
+          "title": "Brand Name",
+          "examples": [
+            "FinEdge Mumbai"
+          ]
+        },
+        "industry": {
+          "type": "string",
+          "maxLength": 80,
+          "minLength": 2,
+          "title": "Industry",
+          "examples": [
+            "Fintech"
+          ]
+        },
+        "brand_voice": {
+          "type": "string",
+          "maxLength": 300,
+          "minLength": 3,
+          "title": "Brand Voice",
+          "examples": [
+            "Professional, clear, optimistic and jargon-light"
+          ]
+        },
+        "target_audience": {
+          "type": "string",
+          "maxLength": 200,
+          "minLength": 3,
+          "title": "Target Audience",
+          "examples": [
+            "CFOs and finance leaders at Indian SMEs"
+          ]
+        },
+        "topic": {
+          "type": "string",
+          "maxLength": 200,
+          "minLength": 3,
+          "title": "Topic",
+          "examples": [
+            "Secure digital payments for SMEs"
+          ]
+        },
+        "context": {
+          "type": "string",
+          "maxLength": 2000,
+          "title": "Context",
+          "description": "Source material the draft may rely on. Facts not present here are treated as unsupported.",
+          "default": ""
+        },
+        "objective": {
+          "type": "string",
+          "maxLength": 300,
+          "minLength": 3,
+          "title": "Objective",
+          "examples": [
+            "Educate the audience and start a discussion"
+          ]
+        },
+        "content_constraints": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "maxItems": 20,
+          "title": "Content Constraints",
+          "description": "Free-text rules. Entries starting with \"avoid:\" are enforced as prohibited phrases."
+        },
+        "dry_run": {
+          "type": "boolean",
+          "title": "Dry Run",
+          "default": true
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "brand_name",
+        "industry",
+        "brand_voice",
+        "target_audience",
+        "topic",
+        "objective"
+      ],
+      "title": "LinkedInRequest",
+      "description": "Brand configuration + topic context sent by the n8n HTTP Request node."
+    },
+    "LinkedInResponse": {
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "title": "Request Id"
+        },
+        "status": {
+          "type": "string",
+          "title": "Status",
+          "description": "\"success\" or \"validation_failed\""
+        },
+        "mode": {
+          "type": "string",
+          "title": "Mode",
+          "description": "\"deterministic\" or \"llm\""
+        },
+        "generated_at": {
+          "type": "string",
+          "title": "Generated At"
+        },
+        "ideas": {
+          "items": {
+            "$ref": "#/components/schemas/Idea"
+          },
+          "type": "array",
+          "title": "Ideas"
+        },
+        "selected_idea": {
+          "$ref": "#/components/schemas/Idea"
+        },
+        "draft": {
+          "type": "string",
+          "title": "Draft"
+        },
+        "confidence_score": {
+          "type": "number",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence Score"
+        },
+        "confidence_explanation": {
+          "type": "string",
+          "title": "Confidence Explanation"
+        },
+        "hashtags": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Hashtags"
+        },
+        "validation_results": {
+          "$ref": "#/components/schemas/ValidationResults"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Warnings"
+        },
+        "agent_trace": {
+          "items": {
+            "$ref": "#/components/schemas/AgentMessage"
+          },
+          "type": "array",
+          "title": "Agent Trace"
+        }
+      },
+      "type": "object",
+      "required": [
+        "request_id",
+        "status",
+        "mode",
+        "generated_at",
+        "ideas",
+        "selected_idea",
+        "draft",
+        "confidence_score",
+        "confidence_explanation",
+        "hashtags",
+        "validation_results"
+      ],
+      "title": "LinkedInResponse"
+    },
+    "LogRecord": {
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Request Id"
+        },
+        "stage": {
+          "type": "string",
+          "maxLength": 40,
+          "title": "Stage",
+          "default": "workflow"
+        },
+        "topic": {
+          "type": "string",
+          "maxLength": 200,
+          "title": "Topic",
+          "default": ""
+        },
+        "draft": {
+          "type": "string",
+          "maxLength": 3500,
+          "title": "Draft",
+          "default": ""
+        },
+        "confidence_score": {
+          "anyOf": [
+            {
+              "type": "number",
+              "maximum": 1.0,
+              "minimum": 0.0
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Confidence Score"
+        },
+        "validation_status": {
+          "type": "string",
+          "maxLength": 40,
+          "title": "Validation Status",
+          "default": "unknown"
+        },
+        "dry_run": {
+          "type": "boolean",
+          "title": "Dry Run",
+          "default": true
+        },
+        "approval_status": {
+          "type": "string",
+          "maxLength": 40,
+          "title": "Approval Status",
+          "default": "pending"
+        },
+        "route": {
+          "type": "string",
+          "maxLength": 60,
+          "title": "Route",
+          "default": "unknown"
+        },
+        "publishing_status": {
+          "type": "string",
+          "maxLength": 40,
+          "title": "Publishing Status",
+          "default": "not_attempted"
+        },
+        "error_details": {
+          "type": "string",
+          "maxLength": 1000,
+          "title": "Error Details",
+          "default": ""
+        }
+      },
+      "type": "object",
+      "required": [
+        "request_id"
+      ],
+      "title": "LogRecord"
+    },
+    "PublishRequest": {
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Request Id"
+        },
+        "draft": {
+          "type": "string",
+          "maxLength": 3500,
+          "title": "Draft",
+          "default": ""
+        },
+        "hashtags": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "maxItems": 10,
+          "title": "Hashtags"
+        },
+        "confidence_score": {
+          "type": "number",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence Score",
+          "default": 0.0
+        },
+        "validation_passed": {
+          "type": "boolean",
+          "title": "Validation Passed",
+          "default": false
+        },
+        "dry_run": {
+          "type": "boolean",
+          "title": "Dry Run",
+          "default": true
+        },
+        "human_approved": {
+          "type": "boolean",
+          "title": "Human Approved",
+          "default": false
+        },
+        "route": {
+          "type": "string",
+          "maxLength": 60,
+          "title": "Route",
+          "default": "publish_attempt"
+        }
+      },
+      "type": "object",
+      "required": [
+        "request_id"
+      ],
+      "title": "PublishRequest"
+    },
+    "SlackNotifyRequest": {
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Request Id"
+        },
+        "brand_name": {
+          "type": "string",
+          "maxLength": 80,
+          "title": "Brand Name",
+          "default": ""
+        },
+        "topic": {
+          "type": "string",
+          "maxLength": 200,
+          "title": "Topic",
+          "default": ""
+        },
+        "draft": {
+          "type": "string",
+          "maxLength": 3500,
+          "minLength": 1,
+          "title": "Draft"
+        },
+        "hashtags": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "maxItems": 10,
+          "title": "Hashtags"
+        },
+        "confidence_score": {
+          "type": "number",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence Score"
+        },
+        "validation_status": {
+          "type": "string",
+          "maxLength": 40,
+          "title": "Validation Status",
+          "default": "unknown"
+        },
+        "route": {
+          "type": "string",
+          "maxLength": 60,
+          "title": "Route",
+          "default": "slack_dry_run"
+        },
+        "dry_run": {
+          "type": "boolean",
+          "title": "Dry Run",
+          "default": true
+        }
+      },
+      "type": "object",
+      "required": [
+        "request_id",
+        "draft",
+        "confidence_score"
+      ],
+      "title": "SlackNotifyRequest"
+    },
+    "ValidationCheck": {
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "Name"
+        },
+        "passed": {
+          "type": "boolean",
+          "title": "Passed"
+        },
+        "score": {
+          "type": "number",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Score"
+        },
+        "weight": {
+          "type": "number",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Weight"
+        },
+        "blocking": {
+          "type": "boolean",
+          "title": "Blocking",
+          "default": false
+        },
+        "detail": {
+          "type": "string",
+          "title": "Detail"
+        }
+      },
+      "type": "object",
+      "required": [
+        "name",
+        "passed",
+        "score",
+        "weight",
+        "detail"
+      ],
+      "title": "ValidationCheck"
+    },
+    "ValidationError": {
+      "properties": {
+        "loc": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ]
+          },
+          "type": "array",
+          "title": "Location"
+        },
+        "msg": {
+          "type": "string",
+          "title": "Message"
+        },
+        "type": {
+          "type": "string",
+          "title": "Error Type"
+        },
+        "input": {
+          "title": "Input"
+        },
+        "ctx": {
+          "type": "object",
+          "title": "Context"
+        }
+      },
+      "type": "object",
+      "required": [
+        "loc",
+        "msg",
+        "type"
+      ],
+      "title": "ValidationError"
+    },
+    "ValidationResults": {
+      "properties": {
+        "passed": {
+          "type": "boolean",
+          "title": "Passed"
+        },
+        "checks": {
+          "items": {
+            "$ref": "#/components/schemas/ValidationCheck"
+          },
+          "type": "array",
+          "title": "Checks"
+        },
+        "blocking_failures": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Blocking Failures"
+        }
+      },
+      "type": "object",
+      "required": [
+        "passed",
+        "checks",
+        "blocking_failures"
+      ],
+      "title": "ValidationResults"
+    }
+  }
+}

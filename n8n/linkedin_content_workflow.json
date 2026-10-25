@@ -1,0 +1,831 @@
+{
+  "name": "FinEdge LinkedIn Content Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [
+                2,
+                4
+              ],
+              "triggerAtHour": 9,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "b2c06e7b-ae92-5f99-81d6-b7e289458665",
+      "name": "Schedule Trigger (Tue/Thu 09:00)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "016d92e6-1afa-585c-a867-161531fabe17",
+      "name": "Manual Trigger (testing)",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5fd6c2ec-735c-5c66-8291-acc2da3063ae",
+              "name": "api_base_url",
+              "value": "http://linkedin-api:8000",
+              "type": "string"
+            },
+            {
+              "id": "a827640e-ea55-5638-beb5-615d47b08c25",
+              "name": "brand_name",
+              "value": "FinEdge Mumbai",
+              "type": "string"
+            },
+            {
+              "id": "af144db0-3dd2-51b4-8382-e47ce6634e2b",
+              "name": "industry",
+              "value": "Fintech",
+              "type": "string"
+            },
+            {
+              "id": "f82baca0-b02b-5e7c-a4ec-9329225cd80f",
+              "name": "brand_voice",
+              "value": "Professional, clear, optimistic and jargon-light",
+              "type": "string"
+            },
+            {
+              "id": "22a9314a-fb83-56c2-bb16-a666af6735a7",
+              "name": "target_audience",
+              "value": "CFOs and finance leaders at Indian SMEs",
+              "type": "string"
+            },
+            {
+              "id": "a694b7db-25ee-5e3c-b53b-088293b5ab65",
+              "name": "confidence_threshold",
+              "value": 0.8,
+              "type": "number"
+            },
+            {
+              "id": "5304a16d-abbe-5542-83e2-29355574baf9",
+              "name": "dry_run",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "59b45895-5066-5b23-b757-9a6da1a50095",
+              "name": "human_approved",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "e0d917f2-e733-5a3a-8a9c-d576187f7dd0",
+      "name": "Brand Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1b5608fe-aebb-5e75-afe0-a740ef4ee6e6",
+              "name": "topic",
+              "value": "Secure digital payments for SMEs",
+              "type": "string"
+            },
+            {
+              "id": "a27db1b9-5ad8-5c67-b8ca-02a2394e707c",
+              "name": "context",
+              "value": "Digital payments are becoming central to how SMEs get paid. Strong authentication and clear audit trails help finance teams reduce operational risk. Teams benefit from reviewing their payment workflows regularly.",
+              "type": "string"
+            },
+            {
+              "id": "4cd297a1-f01d-52ef-9f93-6b932208876a",
+              "name": "objective",
+              "value": "Educate the audience and start a discussion",
+              "type": "string"
+            },
+            {
+              "id": "9bfdec41-42ba-5992-ba23-e43518d2cd49",
+              "name": "content_constraints",
+              "value": "[\"avoid: guaranteed returns\", \"No investment advice\"]",
+              "type": "array"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "71e24091-e068-54a9-a47b-26db7b022974",
+      "name": "Topic Context",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        500,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.api_base_url }}/linkedin",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ brand_name: $json.brand_name, industry: $json.industry, brand_voice: $json.brand_voice, target_audience: $json.target_audience, topic: $json.topic, context: $json.context, objective: $json.objective, content_constraints: $json.content_constraints, dry_run: $json.dry_run }) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "0494ca7d-0043-5ca7-9d1b-dc5ff2f5687d",
+      "name": "AutoGen Microservice (/linkedin)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        740,
+        100
+      ],
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "52494d3e-2a26-5b66-a9bc-ec4b789bced6",
+              "name": "request_id",
+              "value": "={{ $json.request_id }}",
+              "type": "string"
+            },
+            {
+              "id": "d827b2cb-e9d5-51d2-8a50-5efde53d4571",
+              "name": "brand_name",
+              "value": "={{ $('Topic Context').first().json.brand_name }}",
+              "type": "string"
+            },
+            {
+              "id": "0b112f86-4240-5a43-a0d2-54b97c067988",
+              "name": "topic",
+              "value": "={{ $('Topic Context').first().json.topic }}",
+              "type": "string"
+            },
+            {
+              "id": "86899137-d8fd-5f9b-a00d-fa69a6bf538a",
+              "name": "draft",
+              "value": "={{ $json.draft }}",
+              "type": "string"
+            },
+            {
+              "id": "c608c03b-f3ff-5072-a1bf-7e2aee35c9ce",
+              "name": "hashtags",
+              "value": "={{ $json.hashtags }}",
+              "type": "array"
+            },
+            {
+              "id": "123d763a-d26a-5c0a-a7a1-54983f108ae5",
+              "name": "final_post",
+              "value": "={{ $json.draft + \"\\n\\n\" + $json.hashtags.join(\" \") }}",
+              "type": "string"
+            },
+            {
+              "id": "fd2c72f7-29c3-5542-aef4-a4b2e83d3c25",
+              "name": "confidence_score",
+              "value": "={{ $json.confidence_score }}",
+              "type": "number"
+            },
+            {
+              "id": "04b3406a-1efd-592b-ad3f-738bb86c9afb",
+              "name": "validation_status",
+              "value": "={{ $json.validation_results.passed ? \"passed\" : \"failed\" }}",
+              "type": "string"
+            },
+            {
+              "id": "8dab4a78-6286-544e-b7ef-91e252192c3a",
+              "name": "validation_passed",
+              "value": "={{ $json.validation_results.passed }}",
+              "type": "boolean"
+            },
+            {
+              "id": "9cd2ef37-8260-5609-9e13-7fe120b89924",
+              "name": "confidence_threshold",
+              "value": "={{ $('Topic Context').first().json.confidence_threshold }}",
+              "type": "number"
+            },
+            {
+              "id": "32ec17e8-7aa0-575d-804e-883dd5ff1b04",
+              "name": "dry_run",
+              "value": "={{ $('Topic Context').first().json.dry_run }}",
+              "type": "boolean"
+            },
+            {
+              "id": "a83f32b0-02e4-58a3-a86d-75bdb7a1969f",
+              "name": "human_approved",
+              "value": "={{ $('Topic Context').first().json.human_approved }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "ea24cd29-8d74-5447-9e2c-2e5028e322b0",
+      "name": "Compose Final",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        980,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "9a3336c8-e678-5a4f-ab2a-498c441d68be",
+              "leftValue": "={{ $json.confidence_score }}",
+              "rightValue": "={{ $json.confidence_threshold }}",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            },
+            {
+              "id": "d0f29c7c-ab03-5be7-9146-6815b1cf160e",
+              "leftValue": "={{ $json.validation_passed }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d237dc4f-30cd-5046-8d3d-ff4fd167a83c",
+      "name": "Confidence Threshold Check",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "f50d6247-fe49-5f34-a623-06ff34a265a1",
+              "leftValue": "={{ $json.dry_run }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "fdf17cbf-9fb9-5b08-9d65-f54bbe902bc8",
+              "leftValue": "={{ $json.human_approved }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "dab82272-c886-5b6a-9a85-5a66e4590885",
+      "name": "Dry-Run & Approval Gate",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1460,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "dd7b2a5d-92c1-5d42-8d37-28fd65b18cda",
+              "name": "route",
+              "value": "review_low_confidence",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "9e1ccffa-46e6-55de-966f-5027be8310c8",
+      "name": "Route: Low Confidence Review",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1460,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c081bf40-4b15-566a-8fc2-fb91b8c714cf",
+              "name": "route",
+              "value": "={{ $json.dry_run ? \"slack_dry_run\" : \"slack_awaiting_approval\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "44916d72-8b29-5fd3-a89d-482acf43ad50",
+      "name": "Route: Slack Review",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1700,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Brand Config').first().json.api_base_url }}/notify/slack",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ request_id: $json.request_id, brand_name: $json.brand_name, topic: $json.topic, draft: $json.draft, hashtags: $json.hashtags, confidence_score: $json.confidence_score, validation_status: $json.validation_status, route: $json.route, dry_run: $json.dry_run }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "b0a6860a-91e6-5e77-bef7-1f5c6967459c",
+      "name": "Slack Notification (Dry-Run Review)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1940,
+        100
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Brand Config').first().json.api_base_url }}/publish",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ request_id: $json.request_id, draft: $json.draft, hashtags: $json.hashtags, confidence_score: $json.confidence_score, validation_passed: $json.validation_passed, dry_run: $json.dry_run, human_approved: $json.human_approved, route: \"publish_attempt\" }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "8e742e26-2a2d-55b7-84e4-6e4fecc408b8",
+      "name": "LinkedIn Publishing (disabled by default)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1700,
+        -240
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "164f18a0-d835-58e7-8b16-c5986a760ae6",
+              "name": "request_id",
+              "value": "={{ $('Compose Final').first().json.request_id }}",
+              "type": "string"
+            },
+            {
+              "id": "f83b9f75-7a6d-514a-8e2e-d01732c7eeee",
+              "name": "stage",
+              "value": "workflow",
+              "type": "string"
+            },
+            {
+              "id": "283edb16-4fd0-51ad-82c1-34ad283aea3a",
+              "name": "topic",
+              "value": "={{ $('Compose Final').first().json.topic }}",
+              "type": "string"
+            },
+            {
+              "id": "9a6cbd74-2d7a-529c-a2da-cb7744767fe2",
+              "name": "draft",
+              "value": "={{ $('Compose Final').first().json.draft }}",
+              "type": "string"
+            },
+            {
+              "id": "47f86260-8fec-53a0-a6e3-1f2e47b9ba9a",
+              "name": "confidence_score",
+              "value": "={{ $('Compose Final').first().json.confidence_score }}",
+              "type": "number"
+            },
+            {
+              "id": "44000050-fd16-50db-a360-8f4534403941",
+              "name": "validation_status",
+              "value": "={{ $('Compose Final').first().json.validation_status }}",
+              "type": "string"
+            },
+            {
+              "id": "c536aad1-c6db-535a-931c-18e182e5e83f",
+              "name": "dry_run",
+              "value": "={{ $('Compose Final').first().json.dry_run }}",
+              "type": "boolean"
+            },
+            {
+              "id": "996bba74-fa14-5c8e-98b2-995e3e1087ea",
+              "name": "approval_status",
+              "value": "={{ $('Compose Final').first().json.human_approved ? \"approved\" : \"pending\" }}",
+              "type": "string"
+            },
+            {
+              "id": "52e0c2f8-7804-5e6b-8b4d-eccee642fb3c",
+              "name": "route",
+              "value": "={{ $json.route ?? ($json.error ? \"delivery_error\" : \"unknown\") }}",
+              "type": "string"
+            },
+            {
+              "id": "00347cb0-6aec-5c19-aa1c-004594d3dcef",
+              "name": "publishing_status",
+              "value": "={{ $json.publishing_status ?? \"not_attempted\" }}",
+              "type": "string"
+            },
+            {
+              "id": "8cbe43db-413f-5067-b22e-d95ae30e0746",
+              "name": "error_details",
+              "value": "={{ $json.error ? JSON.stringify($json.error).slice(0, 500) : \"\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "6702a45d-a416-5fd9-b5be-ef5c4cf4997c",
+      "name": "Build Log Record",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2180,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Brand Config').first().json.api_base_url }}/log",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "b29e8ae0-a9bc-5d56-8d1a-fa4a2686135f",
+      "name": "Log Execution (SQLite via /log)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2420,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "886e421f-2a1a-5795-85be-e7cb93d87c5a",
+              "name": "request_id",
+              "value": "={{ \"error-\" + $execution.id }}",
+              "type": "string"
+            },
+            {
+              "id": "f83b9f75-7a6d-514a-8e2e-d01732c7eeee",
+              "name": "stage",
+              "value": "workflow",
+              "type": "string"
+            },
+            {
+              "id": "0b112f86-4240-5a43-a0d2-54b97c067988",
+              "name": "topic",
+              "value": "={{ $('Topic Context').first().json.topic }}",
+              "type": "string"
+            },
+            {
+              "id": "d3040eaa-94c9-56e5-8b46-6f4b8db7aa9b",
+              "name": "draft",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "b3b3b6f6-c711-552a-94ec-b5337478ea3d",
+              "name": "validation_status",
+              "value": "error",
+              "type": "string"
+            },
+            {
+              "id": "24d2ddea-8679-57f5-82c7-4e2f2554accf",
+              "name": "dry_run",
+              "value": "={{ $('Brand Config').first().json.dry_run }}",
+              "type": "boolean"
+            },
+            {
+              "id": "3a703254-138e-5334-b445-8505eaa58aeb",
+              "name": "approval_status",
+              "value": "not_applicable",
+              "type": "string"
+            },
+            {
+              "id": "6412f179-ecda-53fb-94ac-2a95d1f8533d",
+              "name": "route",
+              "value": "error_blocked",
+              "type": "string"
+            },
+            {
+              "id": "942b61bb-fc57-5067-87a8-debf6ab30d49",
+              "name": "publishing_status",
+              "value": "not_attempted",
+              "type": "string"
+            },
+            {
+              "id": "44040b9e-6bb7-5403-9b23-e3e23cd2d7dc",
+              "name": "error_details",
+              "value": "={{ JSON.stringify($json).slice(0, 500) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "efc360e4-0d74-566f-aa70-293794f18726",
+      "name": "Handle Generation Error",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        980,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Brand Config').first().json.api_base_url }}/log",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "46d3a84e-4727-5d88-9965-264eb7df5dee",
+      "name": "Log Error (SQLite via /log)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1220,
+        320
+      ]
+    }
+  ],
+  "connections": {
+    "Schedule Trigger (Tue/Thu 09:00)": {
+      "main": [
+        [
+          {
+            "node": "Brand Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Trigger (testing)": {
+      "main": [
+        [
+          {
+            "node": "Brand Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Brand Config": {
+      "main": [
+        [
+          {
+            "node": "Topic Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Topic Context": {
+      "main": [
+        [
+          {
+            "node": "AutoGen Microservice (/linkedin)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AutoGen Microservice (/linkedin)": {
+      "main": [
+        [
+          {
+            "node": "Compose Final",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Handle Generation Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compose Final": {
+      "main": [
+        [
+          {
+            "node": "Confidence Threshold Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confidence Threshold Check": {
+      "main": [
+        [
+          {
+            "node": "Dry-Run & Approval Gate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Route: Low Confidence Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dry-Run & Approval Gate": {
+      "main": [
+        [
+          {
+            "node": "LinkedIn Publishing (disabled by default)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Route: Slack Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route: Low Confidence Review": {
+      "main": [
+        [
+          {
+            "node": "Slack Notification (Dry-Run Review)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route: Slack Review": {
+      "main": [
+        [
+          {
+            "node": "Slack Notification (Dry-Run Review)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack Notification (Dry-Run Review)": {
+      "main": [
+        [
+          {
+            "node": "Build Log Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LinkedIn Publishing (disabled by default)": {
+      "main": [
+        [
+          {
+            "node": "Build Log Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Log Record": {
+      "main": [
+        [
+          {
+            "node": "Log Execution (SQLite via /log)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Handle Generation Error": {
+      "main": [
+        [
+          {
+            "node": "Log Error (SQLite via /log)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

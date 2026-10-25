@@ -1,0 +1,18 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/*.db
+data/*.jsonl
+*.db
+*.sqlite
+*.log
+.idea/
+.vscode/
+evidence/*.png
+evidence/*.jpg
+# n8n credentials/exports containing secrets must never be committed
+n8n/*credentials*.json
+n8n-data/

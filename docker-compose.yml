@@ -1,0 +1,35 @@
+# API + n8n on one Docker network. Inside this network the API is reachable as
+# http://linkedin-api:8000 (NOT localhost - localhost inside a container is the container itself).
+services:
+  linkedin-api:
+    build: .
+    container_name: linkedin-api
+    env_file:
+      - .env
+    environment:
+      LOG_DB_PATH: /app/data/execution_log.db
+      SLACK_OUTBOX_PATH: /app/data/slack_outbox.jsonl
+    volumes:
+      - ./data:/app/data
+    ports:
+      - "127.0.0.1:8000:8000"   # bound to the host loopback only
+    restart: unless-stopped
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest   # pin a tested tag (e.g. :1.x.y) for reproducibility
+    container_name: n8n
+    ports:
+      - "127.0.0.1:5678:5678"   # not exposed to the network
+    environment:
+      GENERIC_TIMEZONE: Asia/Kolkata
+      TZ: Asia/Kolkata
+      N8N_SECURE_COOKIE: "false"          # local HTTP only; remove behind HTTPS
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+    volumes:
+      - n8n_data:/home/node/.n8n
+    depends_on:
+      - linkedin-api
+    restart: unless-stopped
+
+volumes:
+  n8n_data:
