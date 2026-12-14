@@ -89,8 +89,8 @@ Follow [`evidence/screenshot-checklist.md`](evidence/screenshot-checklist.md) an
 * Template-based drafts; the confidence score is a heuristic; no interactive approval UI.
 * Workflow targets recent n8n 1.x node versions (Set 3.4, IF 2.2, HTTP Request 4.2, Schedule Trigger 1.2); re-add a node if your instance complains.
 
-## License considerations
-No license file is included. Choose one before publishing (e.g. MIT). Respect LinkedIn's API terms and Slack's terms; n8n uses a fair-code license (Sustainable Use License) — check it for your use.
+## License
+Released under the MIT License (see [`LICENSE`](LICENSE)). Respect LinkedIn's API terms and Slack's terms; n8n uses a fair-code license (Sustainable Use License) — check it for your use.
 
 ## Repository map
 `main.py` · `app/` (config, schemas, agents, guardrails, db, notify, publisher, llm) · `n8n/` · `tests/` · `scripts/` (incl. `build_workflow.py` that regenerates the workflow JSON) · `docs/` · `evidence/`
